@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    <title>Para Jocelyn 🤍</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0; background: #000; overflow: hidden;
+            font-family: 'Brush Script MT', 'Comic Sans MS', cursive;
+            height: 100vh; width: 100vw; position: fixed;
+        }
+
+        /* Estrellas */
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            box-shadow: 0 0 5px #fff; animation: twinkle var(--t-duration) infinite ease-in-out;
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        /* Mensaje de ayuda inicial (Desaparece al tocar) */
+        #instruccion {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: white; font-size: 14px; text-align: center; z-index: 100;
+            background: rgba(0,0,0,0.6); padding: 10px; border-radius: 10px;
+            pointer-events: none; transition: opacity 0.5s;
+        }
+
+        .mensaje {
+            position: absolute; font-size: 7vw; font-weight: bold; white-space: nowrap;
+            pointer-events: none; color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: fall linear forwards; z-index: 5;
+        }
+
+        .foto-container {
+            position: absolute; width: 35vw; height: 35vw; max-width: 180px; max-height: 180px;
+            border-radius: 15px; overflow: hidden; opacity: 0.8;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            animation: fall linear forwards; z-index: 10;
+        }
+        .foto-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        @keyframes fall {
+            0% { transform: translateY(-20vh) rotate(-3deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(3deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="instruccion">Toca cualquier parte 🤍</div>
+    <div id="contenedor"></div>
+
+    <audio id="miMusica" loop preload="auto">
+        <source src="https://www.dropbox.com/scl/fi/2qofmryxw21ny2tjiw8za/Sin-Fin_mixed.mp3?rlkey=wu12b2q0hwieg1ezvedd7kg9i&st=zpvgfkrw&raw=1" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const contenedor = document.getElementById('contenedor');
+        const audio = document.getElementById('miMusica');
+        const instruccion = document.getElementById('instruccion');
+        const URL_FOTO = 'https://i.imgur.com/scSMecu.jpeg'; 
+
+        for (let i = 0; i < 60; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 'px';
+            star.style.width = star.style.height = size;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.setProperty('--t-duration', (2 + Math.random() * 3) + 's');
+            document.body.appendChild(star);
+        }
+
+        function crearElemento(tipo) {
+            const el = document.createElement('div');
+            if (tipo === 'texto') {
+                el.className = 'mensaje';
+                el.innerHTML = "Te Amo Jocelyn 🤍";
+                el.style.fontSize = (Math.random() * 5 + 6) + 'vw';
+            } else {
+                el.className = 'foto-container';
+                const img = document.createElement('img');
+                img.src = URL_FOTO;
+                el.appendChild(img);
+            }
+            el.style.left = Math.random() * 60 + 'vw';
+            const duracion = 8 + Math.random() * 5;
+            el.style.animationDuration = duracion + 's';
+            contenedor.appendChild(el);
+            setTimeout(() => el.remove(), duracion * 1000);
+        }
+
+        function iniciarTodo() {
+            // Intentar reproducir el audio
+            audio.play().then(() => {
+                instruccion.style.opacity = '0'; // Quitar instrucción si suena
+            }).catch(e => {
+                console.log("Error de reproducción:", e);
+            });
+            
+            // Quitar el cartel de instrucción de todos modos
+            instruccion.style.opacity = '0';
+            setTimeout(() => instruccion.remove(), 500);
+        }
+
+        // Detectar tanto toque como click
+        window.addEventListener('click', iniciarTodo, { once: true });
+        window.addEventListener('touchstart', iniciarTodo, { once: true });
+
+        setInterval(() => crearElemento('texto'), 900);
+        setInterval(() => crearElemento('foto'), 4500);
+    </script>
+</body>
+</html>
